@@ -1,0 +1,14 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: smartworkshop-broker
+    ports:
+      - "1883:1883"   # MQTT
+      - "9001:9001"   # MQTT ueber WebSockets (optional, fuer Browser-Dashboards)
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+    restart: unless-stopped
+
+volumes:
+  mosquitto_data:
