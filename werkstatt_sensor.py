@@ -27,6 +27,7 @@ CLIENT_ID = "werkstatt-sensor-1"
 
 TOPIC_STATUS = "werkstatt/maschine1/status"        # online / offline
 TOPIC_TEMP = "werkstatt/maschine1/temperatur"      # Messwerte
+TOPIC_HUMIDITY = "werkstatt/maschine1/feuchtigkeit"   # Messwerte
 KEEPALIVE = 15                                      # Sekunden (klein, damit LWT schnell greift)
 
 # Flag, das die Hauptschleife sauber beendet (wird vom Signal-Handler gesetzt)
@@ -74,16 +75,24 @@ client.connect(BROKER_HOST, BROKER_PORT, keepalive=KEEPALIVE)
 client.loop_start()   # Netzwerk-Loop im Hintergrund-Thread
 
 # --- Hauptschleife: Messwerte senden ----------------------------------------
-print("[Sensor] Sende Temperaturwerte (Strg+C für sauberes Beenden)...")
+print("[Sensor] Sende Temperatur- und Feuchtigkeitswerte (Strg+C für sauberes Beenden)...")
 while running:
     payload = json.dumps({
         "wert": round(random.uniform(21.0, 24.5), 1),
         "einheit": "C",
         "zeit": time.strftime("%H:%M:%S"),
     })
+
+    payload_humidity = json.dumps({
+        "wert": round(random.uniform(40.0, 60.0), 1),
+        "einheit": "%",
+        "zeit": time.strftime("%H:%M:%S"),
+    })
     # QoS 1 = "at least once": garantierte Zustellung an den Broker
     client.publish(TOPIC_TEMP, payload=payload, qos=1, retain=False)
+    client.publish(TOPIC_HUMIDITY, payload=payload_humidity, qos=1, retain=False)
     print(f"[Sensor] -> {TOPIC_TEMP}: {payload}")
+    print(f"[Sensor] -> {TOPIC_HUMIDITY}: {payload_humidity}")
     # In kleinen Schritten warten, damit das Stop-Signal sofort greift
     for _ in range(20):
         if not running:

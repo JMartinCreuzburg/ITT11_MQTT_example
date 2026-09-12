@@ -1,0 +1,15 @@
+# Python-Umgebung (lokal, nicht versionieren)
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Mosquitto-Laufzeitdaten, falls lokal gemountet
+mosquitto_data/
+*.db
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
